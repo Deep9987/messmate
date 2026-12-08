@@ -1,0 +1,14 @@
+{
+  "name": "messmate",
+  "private": true,
+  "description": "MessMate — hostel mess food-waste predictor (Next.js + Node.js/Express + PostgreSQL)",
+  "scripts": {
+    "setup": "npm install && npm --prefix server install && npm --prefix web install",
+    "dev": "concurrently -n db,api,web -c gray,green,blue \"npm --prefix server run db:local\" \"npm --prefix server run dev\" \"npm --prefix web run dev\"",
+    "seed": "npm --prefix server run seed",
+    "build": "npm --prefix server run typecheck && npm --prefix web run build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
