@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/app-shell";
 import { Badge, Button, Card, Field, Input, Modal, Segmented, Skeleton, cx } from "@/components/ui";
 import { PredictionBreakdown } from "@/components/manager/prediction-breakdown";
+import { OptOutList } from "@/components/manager/opt-out-list";
 import { DishIcon } from "@/components/hostel";
 import type { Prediction, Session } from "@/components/manager/types";
 import { api, fetcher } from "@/lib/api";
@@ -192,6 +193,7 @@ export default function MealsPage() {
       {why?.prediction && (
         <Modal open onClose={() => setWhy(null)} title={`${why.label} · ${dayLabel(why.date)}: ${why.mainDish}`}>
           <PredictionBreakdown p={why.prediction} date={why.date} />
+          <OptOutList sessionId={why.id} />
         </Modal>
       )}
     </>

@@ -140,7 +140,7 @@ The demo hostel ("Sunrise Hostel Mess") is **simulated**, and the app says so on
 | Student (Aarav Sharma, roll no. HS23001) | `student@messmate.app` |
 | Mess manager (Rajesh Kumar) | `manager@messmate.app` |
 
-The end-to-end walkthrough (register → skip tonight's dinner → manager sees it) also created a student on the local database only: **Meer Batra**, `meer.batra@student.messmate.app`, roll no. HS23201, room B-204, same password. It disappears on `npm run seed` or when the local database restarts; just register again.
+The end-to-end walkthroughs (register → skip a dinner → manager sees it under Meals → "why?" → Who skipped) also created students on the local database only, with the same password: **Meer Batra** (`meer.batra@student.messmate.app`, HS23201, B-204) and **Mihir Batra** (`mihir.batra@student.messmate.app`, HS23202, C-112). It disappears on `npm run seed` or when the local database restarts; just register again.
 
 ## 7. Run it on your computer
 

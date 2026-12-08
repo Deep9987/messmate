@@ -89,6 +89,15 @@ managerRouter.get("/sessions", async (req, res) => {
   res.json({ sessions: out });
 });
 
+managerRouter.get("/sessions/:id/opt-outs", async (req, res) => {
+  const rows = await q(
+    `SELECT u.name, u.room_no, u.roll_no, o.reason, o.created_at FROM opt_outs o JOIN users u ON u.id = o.user_id
+      WHERE o.session_id = $1 ORDER BY o.created_at DESC LIMIT 50`,
+    [Number(req.params.id)],
+  );
+  res.json({ optOuts: rows.map((r: any) => ({ name: r.name, roomNo: r.room_no, rollNo: r.roll_no, reason: r.reason, at: r.created_at })) });
+});
+
 managerRouter.get("/sessions/:id/prediction", async (req, res) => {
   const s = await one<SessionRow>("SELECT * FROM meal_sessions WHERE id = $1", [Number(req.params.id)]);
   if (!s) throw new HttpError(404, "Meal not found");
