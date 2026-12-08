@@ -144,13 +144,14 @@ const NOTICE_TEXT: Record<string, string> = {
   other: "Plan your meals accordingly.",
 };
 
-function TodayBoard({ meals }: { meals: StudentMeal[] }) {
+function TodayBoard({ meals, joinedAt }: { meals: StudentMeal[]; joinedAt: string }) {
   if (!meals.length) return null;
   return (
     <Chalkboard title="Aaj ka menu" subtitle={dayLabel(meals[0].date) === "Today" ? shortDate(meals[0].date) : dayLabel(meals[0].date)}>
       <ul className="space-y-2.5">
         {meals.map((m) => {
-          const status = m.attended ? "eaten ✓" : m.optedOut ? "skipping ✗" : m.status === "completed" ? "missed" : "eating ✓";
+          const beforeJoining = !m.attended && m.startsAt < joinedAt;
+          const status = m.attended ? "eaten ✓" : m.optedOut ? "skipping ✗" : beforeJoining ? "—" : m.status === "completed" ? "missed" : "eating ✓";
           return (
             <li key={m.id} className="flex items-center gap-3">
               <span className={cx("text-[24px]", m.optedOut && "grayscale opacity-50")}>{dishIcon(m.mainDish, m.mealType)}</span>
@@ -158,7 +159,7 @@ function TodayBoard({ meals }: { meals: StudentMeal[] }) {
                 <p className="text-[14px] leading-none text-[#f6d77a]">{m.label} · {MEAL_META[m.mealType].time}</p>
                 <p className={cx("truncate text-[18px] leading-tight", m.optedOut && "text-white/50 line-through")}>{m.items}</p>
               </div>
-              <span className={cx("shrink-0 text-[15px]", m.optedOut ? "text-[#f3a19a]" : "text-[#9fe0a8]")}>{status}</span>
+              <span className={cx("shrink-0 text-[15px]", m.optedOut ? "text-[#f3a19a]" : beforeJoining ? "text-white/40" : "text-[#9fe0a8]")}>{status}</span>
             </li>
           );
         })}
@@ -197,7 +198,7 @@ export default function StudentHome() {
         <div className="space-y-5">
           {next ? <NextMealCard meal={next} onSkip={(skip, reason) => setSkip(next, skip, reason)} /> : <Card><EmptyState title="No upcoming meals" /></Card>}
 
-          <TodayBoard meals={data.meals.filter((m) => m.date === todayIST())} />
+          <TodayBoard meals={data.meals.filter((m) => m.date === todayIST())} joinedAt={data.user.joinedAt} />
 
           {tomorrow.length > 0 && (
             <Card>
@@ -238,7 +239,7 @@ export default function StudentHome() {
               {[
                 { icon: UtensilsCrossed, v: data.stats.eaten, l: "meals eaten" },
                 { icon: Sparkles, v: data.stats.skippedInAdvance, l: "skipped in advance" },
-                { icon: Target, v: `${data.stats.planningScore}%`, l: "planning score" },
+                { icon: Target, v: data.stats.skippedInAdvance + data.stats.noShows > 0 ? `${data.stats.planningScore}%` : "—", l: "planning score" },
               ].map((s) => (
                 <div key={s.l} className="p-4">
                   <s.icon className="size-4 text-muted" />
@@ -256,6 +257,9 @@ export default function StudentHome() {
 
           <Card>
             <CardHeader title="Recent meals" subtitle="Rate what you ate. The mess sees every rating." />
+            {data.recent.length === 0 && (
+              <EmptyState title="No meals yet">Your meals show up here after you eat in the mess. Show your QR pass at the counter.</EmptyState>
+            )}
             <ul className="mt-2 divide-y divide-line-soft">
               {data.recent.map((m) => (
                 <li key={m.id} className="flex items-center gap-3 px-5 py-3">

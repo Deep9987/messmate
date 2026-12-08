@@ -1,5 +1,7 @@
 import pg from "pg";
 import { attachDatabasePool } from "@vercel/functions";
+import { MEALS, type MealType } from "./config.js";
+import { IST_OFFSET_MIN } from "./time.js";
 
 // Return DATE columns as plain 'YYYY-MM-DD' strings and numerics as numbers
 pg.types.setTypeParser(1082, (v) => v);
@@ -53,8 +55,11 @@ CREATE TABLE IF NOT EXISTS users (
   room_no       TEXT,
   diet          TEXT NOT NULL DEFAULT 'veg' CHECK (diet IN ('veg', 'nonveg')),
   qr_secret     TEXT NOT NULL,
+  -- meals that started before this moment are not counted in the student's stats
+  joined_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE users ADD COLUMN IF NOT EXISTS joined_at TIMESTAMPTZ NOT NULL DEFAULT now();
 
 CREATE TABLE IF NOT EXISTS menu_template (
   day_of_week SMALLINT NOT NULL CHECK (day_of_week BETWEEN 0 AND 6),
@@ -118,3 +123,11 @@ CREATE TABLE IF NOT EXISTS app_meta (
   value TEXT NOT NULL
 );
 `;
+
+/** SQL for the moment a meal session starts (as a UTC timestamp), built from the IST serving times in MEALS. */
+export function mealStartSql(alias = "s"): string {
+  const cases = (Object.keys(MEALS) as MealType[])
+    .map((m) => `WHEN '${m}' THEN interval '${MEALS[m].start - IST_OFFSET_MIN} minutes'`)
+    .join(" ");
+  return `((${alias}.date + CASE ${alias}.meal_type ${cases} END) AT TIME ZONE 'UTC')`;
+}

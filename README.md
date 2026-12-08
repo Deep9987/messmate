@@ -140,6 +140,8 @@ The demo hostel ("Sunrise Hostel Mess") is **simulated**, and the app says so on
 | Student (Aarav Sharma, roll no. HS23001) | `student@messmate.app` |
 | Mess manager (Rajesh Kumar) | `manager@messmate.app` |
 
+The end-to-end walkthrough (register → skip tonight's dinner → manager sees it) also created a student on the local database only: **Meer Batra**, `meer.batra@student.messmate.app`, roll no. HS23201, room B-204, same password. It disappears on `npm run seed` or when the local database restarts; just register again.
+
 ## 7. Run it on your computer
 
 Requirements: **Node.js 20 or later**. Nothing else is needed: the database runs inside Node (PGlite).

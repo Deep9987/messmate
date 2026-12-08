@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { HOSTEL_NAME, MEALS, type MealType } from "../lib/config.js";
-import { one, q } from "../lib/db.js";
+import { mealStartSql, one, q } from "../lib/db.js";
 import { HttpError, qrCode, requireAuth } from "../lib/auth.js";
 import { eventsBetween, launchDate, serializeSession, type SessionRow } from "../lib/meals.js";
 import { addDays, mealTimes, todayIST } from "../lib/time.js";
@@ -21,6 +21,9 @@ const SESSION_WITH_ME = `
     LEFT JOIN attendance a ON a.session_id = s.id AND a.user_id = $1
     LEFT JOIN feedback f   ON f.session_id = s.id AND f.user_id = $1`;
 
+/** Only meals that started after the student joined count towards their history and stats ($1 = user id). */
+const JOINED = `${mealStartSql("s")} >= (SELECT joined_at FROM users WHERE id = $1)`;
+
 const shape = (r: Row) => ({
   ...serializeSession(r),
   optedOut: r.opted_out,
@@ -36,9 +39,9 @@ studentRouter.get("/dashboard", async (req, res) => {
   const launch = await launchDate();
 
   const [user, upcoming, recent, stats, perMeal, events] = await Promise.all([
-    one("SELECT id, name, email, roll_no, room_no, diet FROM users WHERE id = $1", [uid]),
+    one("SELECT id, name, email, roll_no, room_no, diet, joined_at FROM users WHERE id = $1", [uid]),
     q<Row>(`${SESSION_WITH_ME} WHERE s.date BETWEEN $2 AND $3 ORDER BY s.date, array_position(ARRAY['breakfast','lunch','dinner'], s.meal_type)`, [uid, today, addDays(today, 6)]),
-    q<Row>(`${SESSION_WITH_ME} WHERE s.status = 'completed' AND s.date >= $2 ORDER BY s.date DESC, array_position(ARRAY['breakfast','lunch','dinner'], s.meal_type) DESC LIMIT 6`, [uid, addDays(today, -7)]),
+    q<Row>(`${SESSION_WITH_ME} WHERE s.status = 'completed' AND s.date >= $2 AND ${JOINED} ORDER BY s.date DESC, array_position(ARRAY['breakfast','lunch','dinner'], s.meal_type) DESC LIMIT 6`, [uid, addDays(today, -7)]),
     one<{ eaten: number; planned: number; no_shows: number }>(
       `SELECT count(*) FILTER (WHERE a.user_id IS NOT NULL)::int AS eaten,
               count(*) FILTER (WHERE o.user_id IS NOT NULL)::int AS planned,
@@ -46,12 +49,12 @@ studentRouter.get("/dashboard", async (req, res) => {
          FROM meal_sessions s
          LEFT JOIN opt_outs o   ON o.session_id = s.id AND o.user_id = $1
          LEFT JOIN attendance a ON a.session_id = s.id AND a.user_id = $1
-        WHERE s.status = 'completed' AND s.date >= $2 AND s.date >= $3`,
+        WHERE s.status = 'completed' AND s.date >= $2 AND s.date >= $3 AND ${JOINED}`,
       [uid, since, launch],
     ),
     q<{ meal_type: MealType; n: number }>(
       `SELECT s.meal_type, count(*)::int AS n FROM opt_outs o JOIN meal_sessions s ON s.id = o.session_id
-        WHERE o.user_id = $1 AND s.status = 'completed' AND s.date >= $2 GROUP BY s.meal_type`,
+        WHERE o.user_id = $1 AND s.status = 'completed' AND s.date >= $2 AND ${JOINED} GROUP BY s.meal_type`,
       [uid, since],
     ),
     eventsBetween(today, addDays(today, 21)),
@@ -63,7 +66,7 @@ studentRouter.get("/dashboard", async (req, res) => {
 
   res.json({
     hostel: HOSTEL_NAME,
-    user: { id: user.id, name: user.name, email: user.email, rollNo: user.roll_no, roomNo: user.room_no, diet: user.diet },
+    user: { id: user.id, name: user.name, email: user.email, rollNo: user.roll_no, roomNo: user.room_no, diet: user.diet, joinedAt: new Date(user.joined_at).toISOString() },
     meals: upcoming.map(shape),
     notices: events.map((e) => ({ id: e.id, title: e.title, kind: e.kind, startDate: e.start_date, endDate: e.end_date })),
     recent: recent.map(shape),

@@ -25,7 +25,7 @@ export interface StudentMeal {
 
 export interface StudentDashboard {
   hostel: string;
-  user: { id: number; name: string; email: string; rollNo: string; roomNo: string; diet: "veg" | "nonveg" };
+  user: { id: number; name: string; email: string; rollNo: string; roomNo: string; diet: "veg" | "nonveg"; joinedAt: string };
   meals: StudentMeal[];
   recent: StudentMeal[];
   notices: { id: number; title: string; kind: "exam" | "holiday" | "festival" | "other"; startDate: string; endDate: string }[];

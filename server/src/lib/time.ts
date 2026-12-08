@@ -1,7 +1,7 @@
 // All dates are handled as 'YYYY-MM-DD' strings in Indian Standard Time.
 import { MEALS, type MealType } from "./config.js";
 
-const IST_OFFSET_MIN = 330; // UTC+5:30
+export const IST_OFFSET_MIN = 330; // UTC+5:30
 
 export function nowIST(): { date: string; minutes: number } {
   const ist = new Date(Date.now() + IST_OFFSET_MIN * 60_000);

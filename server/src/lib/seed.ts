@@ -52,6 +52,8 @@ export async function seed(db: pg.PoolClient) {
     [names, emails, rolls, rooms, diets, secrets, hashPw],
     db,
   );
+  // The demo residents have lived in the hostel since before the history starts
+  await q("UPDATE users SET joined_at = now() - interval '1 year'", [], db);
   const students: SimStudent[] = studentRows;
   const demoStudentId = students[0].id;
 

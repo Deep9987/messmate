@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { COST_PER_KG, HOSTEL_NAME, MEALS, MEAL_TYPES } from "../lib/config.js";
-import { one, q, withTransaction } from "../lib/db.js";
+import { mealStartSql, one, q, withTransaction } from "../lib/db.js";
 import { HttpError, parseQr, qrCode, requireAuth } from "../lib/auth.js";
 import { impact, patterns } from "../lib/analytics.js";
 import { resetDemo } from "../lib/bootstrap.js";
@@ -187,16 +187,18 @@ managerRouter.get("/students", async (req, res) => {
   const search = String(req.query.q ?? "").trim();
   const since = addDays(todayIST(), -30);
   const rows = await q(
-    `SELECT u.id, u.name, u.email, u.roll_no, u.room_no, u.diet,
-            count(DISTINCT a.session_id)::int AS eaten,
-            count(DISTINCT o.session_id)::int AS opted_out,
-            (SELECT count(*) FROM meal_sessions s WHERE s.status = 'completed' AND s.date >= $1)::int AS total
+    // Only meals that started after a student joined count towards their numbers
+    `WITH s AS MATERIALIZED (
+       SELECT ms.id, ${mealStartSql("ms")} AS starts_at FROM meal_sessions ms WHERE ms.status = 'completed' AND ms.date >= $1
+     )
+     SELECT u.id, u.name, u.email, u.roll_no, u.room_no, u.diet,
+            (SELECT count(*) FROM attendance a JOIN s ON s.id = a.session_id WHERE a.user_id = u.id AND s.starts_at >= u.joined_at)::int AS eaten,
+            (SELECT count(*) FROM opt_outs o   JOIN s ON s.id = o.session_id WHERE o.user_id = u.id AND s.starts_at >= u.joined_at)::int AS opted_out,
+            (SELECT count(*) FROM s WHERE s.starts_at >= u.joined_at)::int AS total
        FROM users u
-       LEFT JOIN attendance a ON a.user_id = u.id AND a.session_id IN (SELECT id FROM meal_sessions WHERE date >= $1 AND status = 'completed')
-       LEFT JOIN opt_outs o   ON o.user_id = u.id AND o.session_id IN (SELECT id FROM meal_sessions WHERE date >= $1 AND status = 'completed')
       WHERE u.role = 'student'
         AND ($2 = '' OR u.name ILIKE '%' || $2 || '%' OR u.roll_no ILIKE '%' || $2 || '%' OR u.room_no ILIKE '%' || $2 || '%')
-      GROUP BY u.id ORDER BY u.roll_no LIMIT 300`,
+      ORDER BY u.roll_no LIMIT 300`,
     [since, search],
   );
   res.json({
