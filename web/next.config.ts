@@ -5,8 +5,6 @@ import type { NextConfig } from "next";
 const devApi = process.env.API_PROXY_URL ?? (process.env.NODE_ENV === "development" ? "http://localhost:4000" : null);
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

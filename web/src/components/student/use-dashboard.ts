@@ -28,6 +28,7 @@ export interface StudentDashboard {
   user: { id: number; name: string; email: string; rollNo: string; roomNo: string; diet: "veg" | "nonveg" };
   meals: StudentMeal[];
   recent: StudentMeal[];
+  notices: { id: number; title: string; kind: "exam" | "holiday" | "festival" | "other"; startDate: string; endDate: string }[];
   stats: { eaten: number; skippedInAdvance: number; noShows: number; savedKg: number; planningScore: number };
 }
 

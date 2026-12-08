@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/app-shell";
 import { Badge, Button, Card, Field, Input, Modal, Segmented, Skeleton, cx } from "@/components/ui";
 import { PredictionBreakdown } from "@/components/manager/prediction-breakdown";
+import { DishIcon } from "@/components/hostel";
 import type { Prediction, Session } from "@/components/manager/types";
 import { api, fetcher } from "@/lib/api";
 import { DOW_LONG, dayLabel, kg, shortDate, todayIST } from "@/lib/format";
@@ -133,8 +134,13 @@ export default function MealsPage() {
                       return (
                         <tr key={s.id} className="border-t border-line-soft">
                           <td className="px-5 py-3">
-                            <p className="font-medium">{s.label}</p>
-                            <p className="max-w-[14rem] truncate text-xs text-muted">{s.mainDish}</p>
+                            <div className="flex items-center gap-3">
+                              <DishIcon dish={s.mainDish} meal={s.mealType} size="sm" />
+                              <div className="min-w-0">
+                                <p className="font-medium">{s.label}</p>
+                                <p className="truncate text-xs text-muted">{s.mainDish}</p>
+                              </div>
+                            </div>
                           </td>
                           <td>
                             {s.predicted ?? "–"}

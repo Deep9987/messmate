@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Star } from "lucide-react";
 import { Segmented, cx } from "@/components/ui";
 import { MEAL_META, type MealType } from "@/lib/format";
+import { dishIcon } from "@/lib/dishes";
 
 interface Dish {
   dish: string;
@@ -45,7 +46,7 @@ export function DishChart({ dishes }: { dishes: Dish[] }) {
               onMouseLeave={() => setHover(null)}
               className={cx("relative grid grid-cols-[minmax(0,9.5rem)_1fr_3.2rem] items-center gap-2 rounded-lg px-2 py-1 transition-colors", hover === key && "bg-line-soft")}
             >
-              <span className="truncate text-[12.5px]" title={d.dish}>{d.dish}</span>
+              <span className="truncate text-[12.5px]" title={d.dish}><span className="mr-1.5">{dishIcon(d.dish, d.mealType)}</span>{d.dish}</span>
               <div className="relative h-4">
                 <div className="absolute inset-y-0 left-1/2 w-px bg-faint/60" />
                 <div

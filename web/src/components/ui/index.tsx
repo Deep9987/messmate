@@ -3,9 +3,9 @@
 import { forwardRef, useEffect } from "react";
 import { Loader2, X } from "lucide-react";
 
-export function cx(...c: (string | false | null | undefined)[]) {
-  return c.filter(Boolean).join(" ");
-}
+import { cx } from "@/lib/cx";
+
+export { cx };
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "ghost" | "danger";

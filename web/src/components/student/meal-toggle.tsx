@@ -2,6 +2,7 @@
 
 import { Check, Lock, X } from "lucide-react";
 import { cx } from "@/components/ui";
+import { dishIcon } from "@/lib/dishes";
 import { useNow } from "@/lib/use-now";
 import type { StudentMeal } from "./use-dashboard";
 
@@ -22,7 +23,10 @@ export function MealChip({ meal, onToggle }: { meal: StudentMeal; onToggle: () =
       )}
     >
       <span className="flex items-center justify-between gap-2">
-        <span className="text-[11.5px] font-medium text-muted">{meal.label}</span>
+        <span className="flex items-center gap-1.5 text-[11.5px] font-medium text-muted">
+          <span className={cx("text-[17px] leading-none", !eating && "grayscale opacity-60")}>{dishIcon(meal.mainDish, meal.mealType)}</span>
+          {meal.label}
+        </span>
         {meal.locked ? (
           <Lock className="size-3.5 text-faint" />
         ) : eating ? (

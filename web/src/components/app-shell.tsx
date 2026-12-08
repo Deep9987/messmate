@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { LogOut } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { cx, Logo, Spinner } from "./ui";
+import { MessTimings } from "./hostel";
 
 export interface NavItem {
   href: string;
@@ -48,7 +49,7 @@ export function AppShell({ nav, role, children }: { nav: NavItem[]; role: "stude
         <Link href={`/${role}`} className="px-3">
           <Logo />
         </Link>
-        <p className="mt-1 px-3 text-xs text-muted">{role === "manager" ? "Mess manager console" : "Student app"}</p>
+        <p className="mt-1 px-3 text-xs text-muted">{role === "manager" ? "Sunrise Hostel · Mess office" : "Sunrise Hostel · Student"}</p>
         <nav className="mt-8 flex flex-col gap-0.5">
           {nav.map((item) => (
             <Link
@@ -64,12 +65,15 @@ export function AppShell({ nav, role, children }: { nav: NavItem[]; role: "stude
             </Link>
           ))}
         </nav>
-        <div className="mt-auto rounded-2xl bg-paper p-3 ring-1 ring-line">
+        <div className="mt-auto space-y-3">
+        <MessTimings />
+        <div className="rounded-2xl bg-paper p-3 ring-1 ring-line">
           <p className="truncate text-sm font-medium">{user?.name}</p>
           <p className="truncate text-xs text-muted">{user?.email}</p>
           <button onClick={logout} className="mt-3 flex items-center gap-1.5 text-xs font-medium text-muted hover:text-danger">
             <LogOut className="size-3.5" /> Log out
           </button>
+        </div>
         </div>
       </aside>
 

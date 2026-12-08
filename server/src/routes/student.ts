@@ -3,7 +3,7 @@ import { z } from "zod";
 import { HOSTEL_NAME, MEALS, type MealType } from "../lib/config.js";
 import { one, q } from "../lib/db.js";
 import { HttpError, qrCode, requireAuth } from "../lib/auth.js";
-import { launchDate, serializeSession, type SessionRow } from "../lib/meals.js";
+import { eventsBetween, launchDate, serializeSession, type SessionRow } from "../lib/meals.js";
 import { addDays, mealTimes, todayIST } from "../lib/time.js";
 
 export const studentRouter = Router();
@@ -35,7 +35,7 @@ studentRouter.get("/dashboard", async (req, res) => {
   const since = addDays(today, -30);
   const launch = await launchDate();
 
-  const [user, upcoming, recent, stats, perMeal] = await Promise.all([
+  const [user, upcoming, recent, stats, perMeal, events] = await Promise.all([
     one("SELECT id, name, email, roll_no, room_no, diet FROM users WHERE id = $1", [uid]),
     q<Row>(`${SESSION_WITH_ME} WHERE s.date BETWEEN $2 AND $3 ORDER BY s.date, array_position(ARRAY['breakfast','lunch','dinner'], s.meal_type)`, [uid, today, addDays(today, 6)]),
     q<Row>(`${SESSION_WITH_ME} WHERE s.status = 'completed' AND s.date >= $2 ORDER BY s.date DESC, array_position(ARRAY['breakfast','lunch','dinner'], s.meal_type) DESC LIMIT 6`, [uid, addDays(today, -7)]),
@@ -54,6 +54,7 @@ studentRouter.get("/dashboard", async (req, res) => {
         WHERE o.user_id = $1 AND s.status = 'completed' AND s.date >= $2 GROUP BY s.meal_type`,
       [uid, since],
     ),
+    eventsBetween(today, addDays(today, 21)),
   ]);
   if (!user) throw new HttpError(401, "Account not found");
 
@@ -64,6 +65,7 @@ studentRouter.get("/dashboard", async (req, res) => {
     hostel: HOSTEL_NAME,
     user: { id: user.id, name: user.name, email: user.email, rollNo: user.roll_no, roomNo: user.room_no, diet: user.diet },
     meals: upcoming.map(shape),
+    notices: events.map((e) => ({ id: e.id, title: e.title, kind: e.kind, startDate: e.start_date, endDate: e.end_date })),
     recent: recent.map(shape),
     stats: {
       eaten: stats!.eaten,

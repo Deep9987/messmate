@@ -12,6 +12,9 @@ import { PredictionChart } from "@/components/charts/pred-chart";
 import { DishChart } from "@/components/charts/dish-chart";
 import { AttendanceHeatmap } from "@/components/charts/heatmap";
 import { PredictionBreakdown } from "@/components/manager/prediction-breakdown";
+import { KitchenOrder } from "@/components/manager/kitchen-order";
+import { DishIcon } from "@/components/hostel";
+import { dishIcon } from "@/lib/dishes";
 import type { Prediction, Session } from "@/components/manager/types";
 import { api, fetcher } from "@/lib/api";
 import { MEAL_META, dayLabel, inr, kg, shortDate, timeIST, until, type MealType } from "@/lib/format";
@@ -72,9 +75,17 @@ function NextMeal({ data }: { data: Overview }) {
                 {s.locked ? "Opt-outs closed" : `Cutoff ${until(s.cutoffAt, now)}`}
               </span>
             </div>
-            <p className="mt-5 text-sm text-white/70">{MEAL_META[s.mealType].time}</p>
-            <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight">{s.mainDish}</h2>
-            <p className="mt-1 text-sm text-white/70">{s.items}</p>
+            <div className="mt-5 flex items-start gap-3.5">
+              <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[30px]">{dishIcon(s.mainDish, s.mealType)}</span>
+              <div className="min-w-0">
+                <p className="text-sm text-white/70">{MEAL_META[s.mealType].time}</p>
+                <h2 className="font-display text-[28px] font-semibold leading-tight tracking-tight">{s.mainDish}</h2>
+                <p className="mt-1 text-sm text-white/70">{s.items}</p>
+              </div>
+            </div>
+          </div>
+          <div className="relative">
+            <KitchenOrder plates={p.predicted} meal={s.mealType} />
           </div>
           <div className="relative">
             <p className="text-sm text-white/70">Expected plates</p>
@@ -197,8 +208,11 @@ export default function ManagerDashboard() {
               const live = !done && now >= new Date(m.startsAt).getTime() && now <= new Date(m.endsAt).getTime();
               return (
                 <li key={m.id} className="flex gap-3 rounded-xl p-2.5">
-                  <span className={cx("mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full", done ? "bg-brand-soft text-brand" : live ? "bg-saffron-soft text-saffron-ink" : "bg-line-soft text-muted")}>
-                    {done ? <CheckCircle2 className="size-4" /> : <Clock3 className="size-4" />}
+                  <span className="relative flex h-fit shrink-0">
+                    <DishIcon dish={m.mainDish} meal={m.mealType} size="sm" />
+                    <span className={cx("absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full ring-2 ring-surface", done ? "bg-brand text-white" : live ? "bg-saffron text-white" : "bg-line text-muted")}>
+                      {done ? <CheckCircle2 className="size-3" /> : <Clock3 className="size-3" />}
+                    </span>
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
@@ -272,7 +286,7 @@ export default function ManagerDashboard() {
             {(feedback.data?.feedback ?? []).slice(0, 8).map((f, i) => (
               <li key={i} className="px-5 py-3">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="truncate text-[13px] font-medium">{f.main_dish} <span className="font-normal text-muted">· {dayLabel(f.date)}</span></p>
+                  <p className="truncate text-[13px] font-medium">{dishIcon(f.main_dish, f.meal_type)} {f.main_dish} <span className="font-normal text-muted">· {dayLabel(f.date)}</span></p>
                   <span className="flex shrink-0 items-center gap-0.5 text-xs text-muted">
                     <Star className="size-3.5 fill-saffron text-saffron" /> {f.rating}
                   </span>

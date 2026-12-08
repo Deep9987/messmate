@@ -7,9 +7,11 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/app-shell";
 import { Badge, Button, Card, CardHeader, DietDot, EmptyState, Modal, Skeleton, cx } from "@/components/ui";
 import { MealChip } from "@/components/student/meal-toggle";
+import { Chalkboard, DishIcon, Notice } from "@/components/hostel";
 import { useStudentDashboard, type StudentMeal } from "@/components/student/use-dashboard";
 import { api } from "@/lib/api";
-import { MEAL_META, dayLabel, firstName, timeIST, todayIST, until } from "@/lib/format";
+import { MEAL_META, dayLabel, firstName, shortDate, timeIST, todayIST, until } from "@/lib/format";
+import { dishIcon } from "@/lib/dishes";
 import { useNow } from "@/lib/use-now";
 
 const REASONS = ["Going home", "Eating outside", "Not hungry", "Exam / busy"];
@@ -35,9 +37,14 @@ function NextMealCard({ meal, onSkip }: { meal: StudentMeal; onSkip: (skip: bool
             <Badge tone="saffron"><Clock className="size-3" /> Cutoff {until(meal.cutoffAt, now)}</Badge>
           )}
         </div>
-        <p className="mt-5 text-sm font-medium text-muted">{meal.label}</p>
-        <h2 className="mt-0.5 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{meal.mainDish}</h2>
-        <p className="mt-2 text-[15px] text-muted">{meal.items}</p>
+        <div className="mt-5 flex items-start gap-4">
+          <DishIcon dish={meal.mainDish} meal={meal.mealType} size="xl" className={meal.optedOut ? "grayscale opacity-60" : ""} />
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-muted">{meal.label}</p>
+            <h2 className="mt-0.5 font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{meal.mainDish}</h2>
+            <p className="mt-1.5 text-[15px] text-muted">{meal.items}</p>
+          </div>
+        </div>
 
         <div className="mt-6">
           {meal.attended ? (
@@ -130,6 +137,36 @@ function RateModal({ meal, onClose, onDone }: { meal: StudentMeal; onClose: () =
   );
 }
 
+const NOTICE_TEXT: Record<string, string> = {
+  exam: "Mess timings unchanged. All the best! 📚",
+  holiday: "Going home? Skip your meals in advance 🏠",
+  festival: "Eating at the stalls? Skip those meals 🎉",
+  other: "Plan your meals accordingly.",
+};
+
+function TodayBoard({ meals }: { meals: StudentMeal[] }) {
+  if (!meals.length) return null;
+  return (
+    <Chalkboard title="Aaj ka menu" subtitle={dayLabel(meals[0].date) === "Today" ? shortDate(meals[0].date) : dayLabel(meals[0].date)}>
+      <ul className="space-y-2.5">
+        {meals.map((m) => {
+          const status = m.attended ? "eaten ✓" : m.optedOut ? "skipping ✗" : m.status === "completed" ? "missed" : "eating ✓";
+          return (
+            <li key={m.id} className="flex items-center gap-3">
+              <span className={cx("text-[24px]", m.optedOut && "grayscale opacity-50")}>{dishIcon(m.mainDish, m.mealType)}</span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[14px] leading-none text-[#f6d77a]">{m.label} · {MEAL_META[m.mealType].time}</p>
+                <p className={cx("truncate text-[18px] leading-tight", m.optedOut && "text-white/50 line-through")}>{m.items}</p>
+              </div>
+              <span className={cx("shrink-0 text-[15px]", m.optedOut ? "text-[#f3a19a]" : "text-[#9fe0a8]")}>{status}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </Chalkboard>
+  );
+}
+
 export default function StudentHome() {
   const { data, setSkip, mutate } = useStudentDashboard();
   const [rating, setRating] = useState<StudentMeal | null>(null);
@@ -160,6 +197,8 @@ export default function StudentHome() {
         <div className="space-y-5">
           {next ? <NextMealCard meal={next} onSkip={(skip, reason) => setSkip(next, skip, reason)} /> : <Card><EmptyState title="No upcoming meals" /></Card>}
 
+          <TodayBoard meals={data.meals.filter((m) => m.date === todayIST())} />
+
           {tomorrow.length > 0 && (
             <Card>
               <CardHeader
@@ -177,6 +216,18 @@ export default function StudentHome() {
         </div>
 
         <div className="space-y-5">
+          {data.notices.length > 0 && (
+            <div className="grid gap-4 pt-1 sm:grid-cols-2 lg:grid-cols-1">
+              {data.notices.slice(0, 2).map((n, i) => (
+                <Notice key={n.id} tilt={i % 2 ? 1.2 : -1.2}>
+                  <span className="font-bold">📢 {n.title}</span>
+                  <span className="text-[#7a6420]"> · {shortDate(n.startDate)}–{shortDate(n.endDate)}</span>
+                  <br />
+                  {NOTICE_TEXT[n.kind]}
+                </Notice>
+              ))}
+            </div>
+          )}
           <Card className="overflow-hidden">
             <div className="bg-brand p-5 text-white">
               <p className="flex items-center gap-1.5 text-sm text-white/75"><Leaf className="size-4" /> Your impact · last 30 days</p>
@@ -208,6 +259,7 @@ export default function StudentHome() {
             <ul className="mt-2 divide-y divide-line-soft">
               {data.recent.map((m) => (
                 <li key={m.id} className="flex items-center gap-3 px-5 py-3">
+                  <DishIcon dish={m.mainDish} meal={m.mealType} size="sm" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{m.mainDish}</p>
                     <p className="text-xs text-muted">{dayLabel(m.date)} · {m.label}</p>

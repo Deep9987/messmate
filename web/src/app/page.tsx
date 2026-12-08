@@ -60,14 +60,19 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-14 lg:grid-cols-[1.1fr_1fr] lg:pt-24">
           <div className="animate-rise">
             <span className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-[13px] font-medium text-muted ring-1 ring-line">
-              <UtensilsCrossed className="size-3.5 text-brand" /> For hostel & PG messes
+              <UtensilsCrossed className="size-3.5 text-brand" /> For college hostel & PG messes
             </span>
-            <h1 className="mt-6 font-display text-[44px] font-semibold leading-[1.02] tracking-[-0.02em] sm:text-6xl lg:text-[68px]">
+            <p className="mt-7 font-hand text-[26px] leading-none text-saffron-ink">
+              “Aaj kitne log khaayenge?”
+              <svg viewBox="0 0 220 12" className="mt-1 h-3 w-56 text-turmeric" aria-hidden><path d="M2 8 Q 55 1 110 7 T 218 5" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round" /></svg>
+            </p>
+            <h1 className="mt-4 font-display text-[44px] font-semibold leading-[1.02] tracking-[-0.02em] sm:text-6xl lg:text-[68px]">
               Cook for the students who are <em className="font-medium text-brand">actually coming.</em>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-              Messes cook for everyone on the register, but every day many students skip a meal and nobody tells the kitchen.
-              MessMate lets students skip in one tap, predicts each meal’s headcount, and tells the mess exactly how much to cook.
+              Every hostel mess asks this before cooking, and usually guesses. Students go home, eat at the dhaba or sleep through breakfast,
+              and the extra dal and rice end up in the bin. MessMate lets students skip a meal in one tap, predicts the headcount,
+              and tells the cook exactly how much to make.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <Link href="/login?as=manager" className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-6 text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15)] transition hover:bg-brand-strong">

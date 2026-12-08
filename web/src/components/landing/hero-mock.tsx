@@ -1,63 +1,51 @@
-import { CalendarCheck, TrendingDown } from "lucide-react";
+import { Chalkboard, Notice, Thali } from "@/components/hostel";
 
-/** A static illustration of the manager dashboard for the landing page */
+const TODAY = [
+  { icon: "🫓", meal: "Breakfast", dish: "Aloo Paratha, curd & chai", time: "7:30" },
+  { icon: "🫘", meal: "Lunch", dish: "Rajma Chawal, roti, salad", time: "12:30" },
+  { icon: "🧀", meal: "Dinner", dish: "Paneer Butter Masala, dal", time: "7:30" },
+];
+
+/** Landing illustration: the mess menu board, a pinned note and a thali */
 export function HeroMock() {
   return (
-    <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-      <div className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-br from-brand-soft via-transparent to-saffron-soft blur-2xl" />
-      <div className="rounded-[1.75rem] bg-surface p-5 shadow-lift ring-1 ring-line sm:p-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-xs font-medium text-muted">Tonight · Dinner</p>
-            <p className="mt-0.5 font-medium">Paneer Butter Masala</p>
-          </div>
-          <span className="rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-medium text-brand-ink">Cutoff 4:00 PM</span>
-        </div>
-        <div className="mt-5 flex items-end gap-3">
-          <p className="num font-display text-6xl font-semibold leading-none tracking-tight">174</p>
-          <div className="pb-1.5 text-sm text-muted">
-            plates expected
-            <br />
-            <span className="num">range 169–179</span>
-          </div>
-        </div>
-        <div className="mt-5 space-y-2 text-[13px]">
-          {[
-            ["Enrolled students", "200"],
-            ["Opted out", "− 23"],
-            ["Show-up rate (last 4 Sundays)", "× 97.2%"],
-          ].map(([k, v]) => (
-            <div key={k} className="flex justify-between border-b border-dashed border-line pb-2">
-              <span className="text-muted">{k}</span>
-              <span className="num font-medium">{v}</span>
-            </div>
+    <div className="relative mx-auto w-full max-w-md pb-40 pt-6 sm:pb-44 lg:max-w-none">
+      <Chalkboard title="Aaj ka menu" className="rotate-[0.6deg]">
+        <ul className="space-y-3">
+          {TODAY.map((m) => (
+            <li key={m.meal} className="flex items-center gap-3">
+              <span className="text-[26px]">{m.icon}</span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[15px] leading-none text-[#f6d77a]">{m.meal} · {m.time}</p>
+                <p className="truncate text-[19px] leading-tight">{m.dish}</p>
+              </div>
+            </li>
           ))}
+        </ul>
+        <div className="mt-4 rounded-lg border-2 border-dashed border-white/20 px-3 py-2 text-[17px] leading-snug">
+          Tonight: <span className="text-[#9fe0a8]">172 plates</span> expected
+          <br />
+          Cook <span className="text-[#9fe0a8]">76 kg</span>, not 84 kg ✓
         </div>
-        <div className="mt-5 flex items-center justify-between rounded-2xl bg-brand px-4 py-3 text-white">
-          <div>
-            <p className="text-xs text-white/70">Cook</p>
-            <p className="num text-lg font-semibold">76.7 kg</p>
-          </div>
-          <div className="text-right">
-            <p className="text-xs text-white/70">instead of</p>
-            <p className="num text-lg font-semibold text-white/60 line-through decoration-saffron decoration-2">84 kg</p>
-          </div>
-        </div>
+      </Chalkboard>
+
+      <div className="absolute -right-2 -top-3 z-10 w-44 animate-rise [animation-delay:.25s] sm:-right-6 lg:-right-10">
+        <Notice tilt={5}>
+          <span className="font-bold">Aarav, A-101</span>
+          <br />
+          Skipping dinner, going home 🏠
+        </Notice>
       </div>
 
-      <div className="absolute -right-3 top-[6.6rem] hidden animate-rise rounded-2xl bg-surface px-3.5 py-2.5 shadow-lift ring-1 ring-line [animation-delay:.3s] sm:flex sm:items-center sm:gap-2.5 lg:-right-10">
-        <span className="rounded-xl bg-saffron-soft p-1.5 text-saffron-ink"><CalendarCheck className="size-4" /></span>
-        <div className="text-xs">
-          <p className="font-medium">Aarav skipped dinner</p>
-          <p className="text-muted">Going home for the weekend</p>
-        </div>
+      <div className="absolute bottom-0 left-2 w-44 animate-rise [animation-delay:.4s] sm:w-48 lg:-left-6 lg:w-52">
+        <Thali className="w-full drop-shadow-xl" />
       </div>
-      <div className="absolute -bottom-9 left-6 hidden animate-rise rounded-2xl bg-ink px-3.5 py-2.5 text-white shadow-lift [animation-delay:.5s] sm:flex sm:items-center sm:gap-2.5 lg:-left-8">
-        <span className="rounded-xl bg-white/10 p-1.5"><TrendingDown className="size-4" /></span>
-        <div className="text-xs">
-          <p className="font-medium">Waste cut by half</p>
-          <p className="text-white/60">vs. before MessMate</p>
-        </div>
+
+      <div className="absolute bottom-12 right-0 animate-rise rounded-2xl bg-surface px-4 py-3 shadow-lift ring-1 ring-line [animation-delay:.55s] sm:right-4">
+        <p className="text-[11px] font-medium uppercase tracking-wider text-muted">Wasted food</p>
+        <p className="num mt-0.5 font-display text-2xl font-semibold">
+          <span className="text-faint line-through decoration-danger/70">48</span> → 22 <span className="text-base text-muted">kg/day</span>
+        </p>
       </div>
     </div>
   );

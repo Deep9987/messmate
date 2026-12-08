@@ -5,8 +5,10 @@ import { useState } from "react";
 import { CalendarPlus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/app-shell";
-import { Badge, Button, Card, CardHeader, Field, Input, Modal, Skeleton, cx, inputClass } from "@/components/ui";
+import { Button, Field, Input, Modal, Skeleton, cx, inputClass } from "@/components/ui";
 import { api, fetcher } from "@/lib/api";
+import { Chalkboard, Notice } from "@/components/hostel";
+import { dishIcon } from "@/lib/dishes";
 import { DOW, DOW_LONG, MEAL_META, shortDate, todayIST, type MealType } from "@/lib/format";
 
 interface MenuItem { dayOfWeek: number; mealType: MealType; mainDish: string; items: string }
@@ -129,24 +131,23 @@ export default function MenuPage() {
     <>
       <PageHeader eyebrow="Weekly menu & calendar" title="Menu" />
 
-      <Card className="overflow-hidden">
-        <CardHeader title="Weekly menu" subtitle="Click any meal to change it" />
+      <Chalkboard title="Weekly mess menu" subtitle="tap any meal to change it" className="overflow-hidden">
         {!menu.data ? (
-          <Skeleton className="m-5 h-72" />
+          <Skeleton className="h-72 bg-white/10" />
         ) : (
-          <div className="overflow-x-auto p-5">
-            <div className="grid min-w-[820px] grid-cols-[6rem_repeat(7,minmax(0,1fr))] gap-2">
+          <div className="-mx-2 overflow-x-auto px-2 pb-3">
+            <div className="grid min-w-[860px] grid-cols-[5.5rem_repeat(7,minmax(0,1fr))] gap-1.5">
               <span />
               {days.map((d) => (
-                <p key={d} className={cx("pb-1 text-center text-xs font-semibold", d === todayDow ? "text-brand" : "text-muted")}>
-                  {DOW[d]} {d === todayDow && <span className="font-normal">(today)</span>}
+                <p key={d} className={cx("pb-1 text-center text-[18px]", d === todayDow ? "text-[#f6d77a]" : "text-white/70")}>
+                  {DOW[d]}{d === todayDow && " ★"}
                 </p>
               ))}
               {(["breakfast", "lunch", "dinner"] as MealType[]).map((meal) => (
                 <div key={meal} className="contents">
-                  <div className="flex flex-col justify-center">
-                    <p className="text-sm font-medium">{MEAL_META[meal].label}</p>
-                    <p className="text-[11px] text-muted">{MEAL_META[meal].time}</p>
+                  <div className="flex flex-col justify-center pr-1">
+                    <p className="text-[18px] leading-none text-[#f6d77a]">{MEAL_META[meal].label}</p>
+                    <p className="mt-1 text-[12px] leading-tight text-white/50">{MEAL_META[meal].time}</p>
                   </div>
                   {days.map((d) => {
                     const it = menu.data!.menu.find((m) => m.dayOfWeek === d && m.mealType === meal);
@@ -155,13 +156,14 @@ export default function MenuPage() {
                         key={d}
                         onClick={() => it && setEdit(it)}
                         className={cx(
-                          "group relative min-h-24 rounded-xl p-2.5 text-left ring-1 transition hover:shadow-card hover:ring-brand/40",
-                          d === todayDow ? "bg-brand-soft/60 ring-brand/30" : "bg-paper ring-line",
+                          "group relative min-h-28 rounded-lg border-2 border-dashed p-2 text-left transition hover:bg-white/8",
+                          d === todayDow ? "border-[#f6d77a]/50 bg-white/5" : "border-white/12",
                         )}
                       >
-                        <p className="text-[13px] font-medium leading-snug">{it?.mainDish}</p>
-                        <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-muted">{it?.items}</p>
-                        <Pencil className="absolute right-2 top-2 size-3 text-faint opacity-0 transition group-hover:opacity-100" />
+                        <span className="text-[22px] leading-none">{it ? dishIcon(it.mainDish, meal) : ""}</span>
+                        <p className="mt-1 text-[16px] leading-[1.15]">{it?.mainDish}</p>
+                        <p className="mt-1 line-clamp-2 text-[12.5px] leading-tight text-white/55">{it?.items}</p>
+                        <Pencil className="absolute right-2 top-2 size-3 text-white/60 opacity-0 transition group-hover:opacity-100" />
                       </button>
                     );
                   })}
@@ -170,45 +172,46 @@ export default function MenuPage() {
             </div>
           </div>
         )}
-      </Card>
+      </Chalkboard>
 
-      <Card className="mt-5">
-        <CardHeader
-          title="Mess calendar"
-          subtitle="Exams, holidays and fests change how many students eat. Predictions adjust automatically."
-          action={<Button size="sm" onClick={() => setAdding(true)}><CalendarPlus className="size-3.5" /> Add</Button>}
-        />
-        <ul className="mt-3 divide-y divide-line-soft">
-          {events.data?.events.map((e) => {
-            const past = e.end_date < today;
-            return (
-              <li key={e.id} className={cx("flex items-center gap-4 px-5 py-3", past && "opacity-60")}>
-                <div className="w-24 shrink-0 text-xs text-muted">
-                  <p className="num font-medium text-ink">{shortDate(e.start_date)}</p>
-                  <p className="num">to {shortDate(e.end_date)}</p>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{e.title}</p>
-                  <p className="text-xs text-muted">{KINDS.find((k) => k.value === e.kind)?.label}{past && " · past"}</p>
-                </div>
-                <Badge tone={e.factor >= 1 ? "blue" : "saffron"}>{e.factor >= 1 ? "+" : ""}{Math.round((e.factor - 1) * 100)}% attendance</Badge>
-                <button
-                  onClick={async () => {
-                    await api(`/manager/events/${e.id}`, { method: "DELETE" });
-                    toast.success("Removed");
-                    events.mutate();
-                  }}
-                  className="rounded-full p-1.5 text-faint hover:bg-danger-soft hover:text-danger"
-                  aria-label={`Delete ${e.title}`}
-                >
-                  <Trash2 className="size-4" />
-                </button>
-              </li>
-            );
-          })}
-          {!events.data && <li className="p-5"><Skeleton className="h-16" /></li>}
-        </ul>
-      </Card>
+      <div className="mt-6 rounded-2xl bg-[#c79a67] p-5 shadow-card ring-8 ring-[#8a5a2b] [background-image:radial-gradient(rgb(0_0_0/0.10)_1px,transparent_1.5px),radial-gradient(rgb(255_255_255/0.12)_1px,transparent_1.5px)] [background-position:0_0,7px_9px] [background-size:14px_14px] sm:p-7">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="rounded-md bg-surface/95 px-3 py-1.5 shadow">
+            <p className="font-hand text-[22px] font-bold leading-none">Mess notice board</p>
+            <p className="text-xs text-muted">Exams, holidays and fests change how many students eat. Predictions adjust automatically.</p>
+          </div>
+          <Button size="sm" onClick={() => setAdding(true)}><CalendarPlus className="size-3.5" /> Pin a notice</Button>
+        </div>
+        {!events.data ? (
+          <Skeleton className="h-32 bg-white/30" />
+        ) : (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {events.data.events.map((e, i) => {
+              const past = e.end_date < today;
+              return (
+                <Notice key={e.id} tilt={[-2, 1.5, -1, 2][i % 4]} className={cx("group", past && "opacity-60 saturate-50")}>
+                  <button
+                    onClick={async () => {
+                      await api(`/manager/events/${e.id}`, { method: "DELETE" });
+                      toast.success("Notice removed");
+                      events.mutate();
+                    }}
+                    className="absolute right-1.5 top-1.5 rounded-full p-1 text-[#7a6420]/60 opacity-0 transition hover:bg-black/5 hover:text-danger group-hover:opacity-100"
+                    aria-label={`Remove ${e.title}`}
+                  >
+                    <Trash2 className="size-3.5" />
+                  </button>
+                  <p className="font-bold">{{ exam: "📚", holiday: "🏠", festival: "🎉", other: "📌" }[e.kind]} {e.title}</p>
+                  <p className="num text-[15px] text-[#7a6420]">{shortDate(e.start_date)} – {shortDate(e.end_date)}{past && " · over"}</p>
+                  <p className="mt-1.5 text-[15px]">
+                    Attendance {e.factor >= 1 ? "+" : ""}{Math.round((e.factor - 1) * 100)}%
+                  </p>
+                </Notice>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {edit && <EditMenu item={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); menu.mutate(); }} />}
       {adding && <AddEvent onClose={() => setAdding(false)} onSaved={() => { setAdding(false); events.mutate(); }} />}
