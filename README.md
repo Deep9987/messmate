@@ -5,6 +5,8 @@
 MessMate is a full-stack web app for hostel and PG messes. Students skip meals in one tap, MessMate predicts how many students will eat each meal, and the mess manager sees exactly how much food to cook. Leftovers are logged after every meal, so the reduction in waste can be measured.
 
 > BCA project · Next.js + Node.js (Express) + PostgreSQL · deployed on Vercel
+>
+> **Live:** https://messmate-lilac.vercel.app · **Code:** https://github.com/batramihir123/messmate
 
 ---
 
@@ -168,6 +170,12 @@ npm --prefix web run build
 3. In the project: **Storage → Create Database → Neon (Postgres) → Free plan → connect to the project**. This adds `DATABASE_URL` automatically.
 4. (Recommended) **Settings → Environment Variables**: add `JWT_SECRET` with any long random string.
 5. Redeploy. Open the site: the first visit seeds the database, which takes a few seconds.
+
+### How this copy is deployed
+
+- Vercel project `messmate` (team `meme-35c6`), one deployment with two services: `web` (Next.js) on `/` and `server` (Express) on `/api`.
+- Database: Neon Postgres `messmate-db`, added from the Vercel Marketplace (free plan). It provides `DATABASE_URL`.
+- Deployments are made from this folder with the Vercel CLI: `npx vercel@latest deploy --prod`. The GitHub repo is not connected to the Vercel project, so a push does not deploy by itself. To turn that on, link a GitHub login to the Vercel account and run `vercel git connect`.
 
 ## 9. Suggested 5-minute demo for the viva
 
