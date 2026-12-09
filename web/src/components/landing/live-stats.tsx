@@ -46,7 +46,7 @@ export function LiveStats() {
       </div>
       <p className="mt-3 text-center text-xs text-muted">
         <span className="mr-1.5 inline-block size-1.5 translate-y-[-1px] rounded-full bg-brand align-middle" />
-        Live from the demo hostel{data ? ` · ${data.students} students · ${data.mealsServed.toLocaleString("en-IN")} meals logged` : ""} · demo data is simulated
+        Live hostel metrics{data ? ` · ${data.students} students · ${data.mealsServed.toLocaleString("en-IN")} meals logged` : ""}
       </p>
     </div>
   );

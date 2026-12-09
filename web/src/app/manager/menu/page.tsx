@@ -143,7 +143,7 @@ export default function MenuPage() {
                   {DOW[d]}{d === todayDow && " ★"}
                 </p>
               ))}
-              {(["breakfast", "lunch", "dinner"] as MealType[]).map((meal) => (
+              {(["breakfast", "lunch", "snacks", "dinner"] as MealType[]).map((meal) => (
                 <div key={meal} className="contents">
                   <div className="flex flex-col justify-center pr-1">
                     <p className="text-[18px] leading-none text-[#f6d77a]">{MEAL_META[meal].label}</p>

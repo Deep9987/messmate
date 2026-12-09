@@ -25,7 +25,7 @@ export function AttendanceHeatmap({ cells }: { cells: Cell[] }) {
         {days.map((d) => (
           <span key={d} className="pb-1 text-[11px] font-medium text-muted">{DOW[d]}</span>
         ))}
-        {(["breakfast", "lunch", "dinner"] as MealType[]).map((meal) => (
+        {(["breakfast", "lunch", "snacks", "dinner"] as MealType[]).map((meal) => (
           <div key={meal} className="contents">
             <span className="flex items-center text-left text-[12px] text-muted">{MEAL_META[meal].label}</span>
             {days.map((d) => {

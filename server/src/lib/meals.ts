@@ -125,7 +125,7 @@ export const mealOrder = (m: MealType) => MEAL_TYPES.indexOf(m);
 export async function currentOrNextSession(db: Queryable = pool): Promise<SessionRow | undefined> {
   const today = todayIST();
   const rows = await q<SessionRow>(
-    "SELECT * FROM meal_sessions WHERE date >= $1 AND date <= $2 ORDER BY date, array_position(ARRAY['breakfast','lunch','dinner'], meal_type)",
+    "SELECT * FROM meal_sessions WHERE date >= $1 AND date <= $2 ORDER BY date, array_position(ARRAY['breakfast','lunch','snacks','dinner'], meal_type)",
     [today, addDays(today, 2)],
     db,
   );
@@ -168,7 +168,7 @@ export async function keepFresh(force = false) {
       `SELECT s.*, (SELECT count(*) FROM attendance a WHERE a.session_id = s.id)::int AS scans
          FROM meal_sessions s
         WHERE s.status = 'upcoming' AND s.date <= $1 AND s.date >= $2
-        ORDER BY s.date, array_position(ARRAY['breakfast','lunch','dinner'], s.meal_type)`,
+        ORDER BY s.date, array_position(ARRAY['breakfast','lunch','snacks','dinner'], s.meal_type)`,
       [today, addDays(today, -120)],
       client,
     );

@@ -1,11 +1,12 @@
 const TZ = "Asia/Kolkata";
 
-export type MealType = "breakfast" | "lunch" | "dinner";
+export type MealType = "breakfast" | "lunch" | "snacks" | "dinner";
 
 export const MEAL_META: Record<MealType, { label: string; time: string; tone: string }> = {
-  breakfast: { label: "Breakfast", time: "7:30 – 9:30 AM", tone: "bg-saffron-soft text-saffron-ink" },
-  lunch: { label: "Lunch", time: "12:30 – 2:30 PM", tone: "bg-brand-soft text-brand-ink" },
-  dinner: { label: "Dinner", time: "7:30 – 9:30 PM", tone: "bg-[#e9eefb] text-[#233f7a]" },
+  breakfast: { label: "Breakfast", time: "7:50 – 8:50 AM", tone: "bg-saffron-soft text-saffron-ink" },
+  lunch: { label: "Lunch", time: "12:30 – 2:00 PM", tone: "bg-brand-soft text-brand-ink" },
+  snacks: { label: "Snacks", time: "5:00 – 5:30 PM", tone: "bg-[#f3e8ff] text-[#6b21a8]" },
+  dinner: { label: "Dinner", time: "7:45 – 9:15 PM", tone: "bg-[#e9eefb] text-[#233f7a]" },
 };
 
 export const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

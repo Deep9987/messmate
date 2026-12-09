@@ -5,6 +5,7 @@ import {
 import { Logo } from "@/components/ui";
 import { HeroMock } from "@/components/landing/hero-mock";
 import { LiveStats } from "@/components/landing/live-stats";
+import { SiteHeader } from "@/components/landing/site-header";
 
 const steps = [
   {
@@ -33,31 +34,14 @@ const features = [
   { icon: BellRing, title: "Cutoffs built in", body: "Opt-outs lock before cooking starts, so the kitchen always plans on final numbers." },
 ];
 
-const stack = ["Next.js 16", "React 19", "TypeScript", "Node.js + Express 5", "PostgreSQL", "Tailwind CSS 4", "Recharts", "JWT auth", "Vercel"];
-
 export default function Home() {
   return (
     <div className="overflow-x-clip">
-      <header className="sticky top-0 z-40 border-b border-line/60 bg-paper/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
-          <Link href="/" aria-label="MessMate home"><Logo /></Link>
-          <nav className="hidden items-center gap-7 text-sm text-muted md:flex">
-            <a href="#how" className="hover:text-ink">How it works</a>
-            <a href="#features" className="hover:text-ink">Features</a>
-            <a href="#demo" className="hover:text-ink">Live demo</a>
-          </nav>
-          <div className="flex items-center gap-2">
-            <Link href="/login" className="hidden rounded-full px-4 py-2 text-sm font-medium text-muted hover:text-ink sm:block">Log in</Link>
-            <Link href="/login" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-ink px-4.5 text-sm font-medium text-white transition hover:bg-ink/85">
-              Open demo <ArrowRight className="size-4" />
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
-      <section className="relative">
+      <section className="relative flex min-h-[calc(100dvh-61px)] items-center">
         <div className="grain absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]" />
-        <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-14 lg:grid-cols-[1.1fr_1fr] lg:pt-24">
+        <div className="grid w-full items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:px-8 lg:py-12">
           <div className="animate-rise">
             <span className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-[13px] font-medium text-muted ring-1 ring-line">
               <UtensilsCrossed className="size-3.5 text-brand" /> For college hostel & PG messes
@@ -75,25 +59,24 @@ export default function Home() {
               and tells the cook exactly how much to make.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/login?as=manager" className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-6 text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15)] transition hover:bg-brand-strong">
-                Try the manager dashboard <ArrowRight className="size-4" />
+              <Link href="/register" className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-6 text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15)] transition hover:bg-brand-strong">
+                Create student account <ArrowRight className="size-4" />
               </Link>
-              <Link href="/login?as=student" className="inline-flex h-12 items-center gap-2 rounded-full bg-surface px-6 text-[15px] font-medium ring-1 ring-line transition hover:ring-faint">
-                Try the student app
+              <Link href="/login" className="inline-flex h-12 items-center gap-2 rounded-full bg-surface px-6 text-[15px] font-medium ring-1 ring-line transition hover:ring-faint">
+                Log in
               </Link>
             </div>
-            <p className="mt-4 text-[13px] text-muted">No sign-up needed. Demo accounts are ready.</p>
           </div>
           <HeroMock />
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 pb-24">
+      <section className="w-full px-4 pb-16 sm:px-6 lg:px-8">
         <LiveStats />
       </section>
 
       <section id="how" className="scroll-mt-20 border-y border-line bg-surface">
-        <div className="mx-auto max-w-6xl px-5 py-24">
+        <div className="w-full px-4 py-16 sm:px-6 lg:px-8">
           <p className="text-sm font-medium text-brand">How it works</p>
           <h2 className="mt-2 max-w-2xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">Three small habits. Much less food in the bin.</h2>
           <div className="mt-14 grid gap-10 md:grid-cols-3">
@@ -122,7 +105,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="features" className="scroll-mt-20 mx-auto max-w-6xl px-5 py-24">
+      <section id="features" className="scroll-mt-20 w-full px-4 py-16 sm:px-6 lg:px-8">
         <p className="text-sm font-medium text-brand">Features</p>
         <h2 className="mt-2 max-w-2xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">Everything a mess needs, nothing it doesn’t.</h2>
         <div className="mt-14 grid gap-px overflow-hidden rounded-3xl bg-line ring-1 ring-line sm:grid-cols-2 lg:grid-cols-3">
@@ -136,46 +119,49 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="demo" className="scroll-mt-20 mx-auto max-w-6xl px-5 pb-24">
+      <section id="get-started" className="scroll-mt-20 w-full px-4 pb-16 sm:px-6 lg:px-8">
         <div className="relative overflow-hidden rounded-[2rem] bg-ink px-6 py-14 text-white sm:px-12">
           <div className="absolute -right-24 -top-24 size-80 rounded-full bg-brand/40 blur-3xl" />
           <div className="absolute -bottom-32 left-10 size-72 rounded-full bg-saffron/25 blur-3xl" />
           <div className="relative grid items-center gap-10 lg:grid-cols-2">
             <div>
-              <h2 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">See it working with a real-looking hostel.</h2>
+              <h2 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">Ready for your hostel mess.</h2>
               <p className="mt-4 max-w-lg text-white/70">
-                The demo hostel has 200 students and 90 days of history: 45 days before MessMate and 45 days after. Log in as either side and click around.
+                Sign in with your student or mess manager account, or register as a new student to start planning your meals and get your daily QR pass.
               </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              {[
-                { as: "student", who: "Aarav Sharma", role: "Student", email: "student@messmate.app", icon: QrCode },
-                { as: "manager", who: "Rajesh Kumar", role: "Mess manager", email: "manager@messmate.app", icon: BarChart3 },
-              ].map((d) => (
-                <Link key={d.as} href={`/login?as=${d.as}`} className="group rounded-2xl bg-white/8 p-5 ring-1 ring-white/10 transition hover:bg-white/12">
-                  <d.icon className="size-5 text-saffron" />
-                  <p className="mt-4 font-semibold">{d.who}</p>
-                  <p className="text-sm text-white/60">{d.role}</p>
-                  <p className="mt-4 font-mono text-xs text-white/50">{d.email}<br />demo1234</p>
-                  <p className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-white">Open <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" /></p>
-                </Link>
-              ))}
+              <Link href="/register" className="group rounded-2xl bg-white/8 p-5 ring-1 ring-white/10 transition hover:bg-white/12">
+                <QrCode className="size-5 text-saffron" />
+                <p className="mt-4 font-semibold">New student</p>
+                <p className="text-sm text-white/60">Create an account with your roll number and room.</p>
+                <p className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-white">Register <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" /></p>
+              </Link>
+              <Link href="/login" className="group rounded-2xl bg-white/8 p-5 ring-1 ring-white/10 transition hover:bg-white/12">
+                <BarChart3 className="size-5 text-saffron" />
+                <p className="mt-4 font-semibold">Existing member</p>
+                <p className="text-sm text-white/60">Log in as a student or mess manager.</p>
+                <p className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-white">Log in <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" /></p>
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="border-t border-line bg-surface/60">
+        <div className="flex w-full flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <div>
             <Logo />
-            <p className="mt-2 text-sm text-muted">Built as a BCA project · Less waste, better meals.</p>
+            <p className="mt-2 text-sm text-muted">Cook for who&apos;s coming · Less waste, better meals.</p>
           </div>
-          <div className="flex max-w-md flex-wrap gap-1.5 sm:justify-end">
-            {stack.map((s) => (
-              <span key={s} className="rounded-full bg-surface px-2.5 py-1 text-xs text-muted ring-1 ring-line">{s}</span>
-            ))}
-          </div>
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-6 text-sm text-muted">
+            <a href="#how" className="transition-colors hover:text-ink">How it works</a>
+            <a href="#features" className="transition-colors hover:text-ink">Features</a>
+            <Link href="/login" className="transition-colors hover:text-ink">Log in</Link>
+            <Link href="/register" className="transition-colors hover:text-ink">Register</Link>
+            <span className="text-faint">·</span>
+            <span className="text-xs text-faint">© {new Date().getFullYear()} MessMate</span>
+          </nav>
         </div>
       </footer>
     </div>

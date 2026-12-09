@@ -3,7 +3,7 @@
 import Link from "next/link";
 import useSWR from "swr";
 import { useState } from "react";
-import { CalendarDays, CheckCircle2, Clock3, Gauge, Leaf, MessageSquareText, RotateCcw, ScanLine, Star, TrendingDown, Users } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock3, Gauge, Leaf, MessageSquareText, ScanLine, Star, TrendingDown, Users } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/app-shell";
 import { Badge, Button, Card, CardHeader, EmptyState, Modal, Skeleton, cx } from "@/components/ui";
@@ -136,45 +136,8 @@ function NextMeal({ data }: { data: Overview }) {
   );
 }
 
-function ResetDemo({ onDone }: { onDone: () => void }) {
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  return (
-    <>
-      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}><RotateCcw className="size-3.5" /> Reset demo</Button>
-      <Modal open={open} onClose={() => setOpen(false)} title="Reset demo data?">
-        <p className="text-sm text-muted">
-          This deletes everything (including accounts you registered) and recreates 200 students with 90 days of fresh history ending today. It takes a few seconds.
-        </p>
-        <div className="mt-5 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
-          <Button
-            variant="danger"
-            loading={busy}
-            onClick={async () => {
-              setBusy(true);
-              try {
-                await api("/manager/reset-demo", { method: "POST" });
-                toast.success("Demo data recreated");
-                setOpen(false);
-                onDone();
-              } catch (e) {
-                toast.error((e as Error).message);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            Reset everything
-          </Button>
-        </div>
-      </Modal>
-    </>
-  );
-}
-
 export default function ManagerDashboard() {
-  const { data, mutate } = useSWR<Overview>("/manager/overview", fetcher, { refreshInterval: 30_000 });
+  const { data } = useSWR<Overview>("/manager/overview", fetcher, { refreshInterval: 30_000 });
   const now = useNow();
   const feedback = useSWR<{ feedback: { rating: number; comment: string; name: string; main_dish: string; meal_type: MealType; date: string }[] }>("/manager/feedback", fetcher);
 
@@ -194,7 +157,6 @@ export default function ManagerDashboard() {
   return (
     <>
       <PageHeader eyebrow={`${data.hostel} · ${data.enrolled} students`} title="Kitchen dashboard">
-        <ResetDemo onDone={() => mutate()} />
         <Link href="/manager/scan"><Button><ScanLine className="size-4" /> Open scanner</Button></Link>
       </PageHeader>
 

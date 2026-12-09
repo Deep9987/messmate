@@ -31,7 +31,7 @@ export function DishChart({ dishes }: { dishes: Dish[] }) {
         <Segmented
           value={meal}
           onChange={setMeal}
-          options={[{ value: "all", label: "All" }, ...(["breakfast", "lunch", "dinner"] as MealType[]).map((m) => ({ value: m, label: MEAL_META[m].label }))]}
+          options={[{ value: "all", label: "All" }, ...(["breakfast", "lunch", "snacks", "dinner"] as MealType[]).map((m) => ({ value: m, label: MEAL_META[m].label }))]}
         />
       </div>
       <div className="space-y-px px-3 pb-1">

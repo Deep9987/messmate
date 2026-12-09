@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Clock, Leaf, QrCode, Sparkles, Star, Target, UtensilsCrossed } from "lucide-react";
+import { CalendarOff, Clock, Leaf, QrCode, Sparkles, Star, Target, UtensilsCrossed } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/app-shell";
 import { Badge, Button, Card, CardHeader, DietDot, EmptyState, Modal, Skeleton, cx } from "@/components/ui";
@@ -189,6 +189,9 @@ export default function StudentHome() {
   return (
     <>
       <PageHeader eyebrow={`${data.hostel} · Room ${data.user.roomNo}`} title={`${greeting()}, ${firstName(data.user.name)}`}>
+        <Link href="/student/week#plan">
+          <Button variant="secondary"><CalendarOff className="size-4" /> Going home / Plan</Button>
+        </Link>
         <Link href="/student/qr">
           <Button variant="secondary"><QrCode className="size-4" /> My QR pass</Button>
         </Link>
@@ -207,7 +210,7 @@ export default function StudentHome() {
                 subtitle="Tap a meal to skip it. Every skip helps the kitchen cook less."
                 action={<Link href="/student/week" className="text-sm font-medium text-brand hover:underline">Whole week</Link>}
               />
-              <div className="grid grid-cols-3 gap-2.5 p-5">
+              <div className="grid grid-cols-2 gap-2.5 p-5 sm:grid-cols-4">
                 {tomorrow.map((m) => (
                   <MealChip key={m.id} meal={m} onToggle={() => setSkip(m, !m.optedOut)} />
                 ))}

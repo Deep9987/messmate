@@ -82,19 +82,33 @@ function LogModal({ row, onClose, onSaved }: { row: Row; onClose: () => void; on
 }
 
 export default function MealsPage() {
-  const [days, setDays] = useState<"7" | "30">("7");
-  const { data, mutate } = useSWR<{ sessions: Row[] }>(`/manager/sessions?days=${days}`, fetcher);
+  const [range, setRange] = useState<"today" | "7" | "30">("today");
+  const queryDays = range === "today" ? "1" : range;
+  const { data, mutate } = useSWR<{ sessions: Row[] }>(`/manager/sessions?days=${queryDays}`, fetcher);
   const [log, setLog] = useState<Row | null>(null);
   const [why, setWhy] = useState<Row | null>(null);
   const today = todayIST();
   const now = useNow();
 
-  const dates = data ? [...new Set(data.sessions.map((s) => s.date))] : [];
+  const visibleSessions = data
+    ? range === "today"
+      ? data.sessions.filter((s) => s.date === today)
+      : data.sessions
+    : [];
+  const dates = [...new Set(visibleSessions.map((s) => s.date))];
 
   return (
     <>
       <PageHeader eyebrow="Plan, cook, measure" title="Meals">
-        <Segmented value={days} onChange={setDays} options={[{ value: "7", label: "Last 7 days" }, { value: "30", label: "Last 30 days" }]} />
+        <Segmented
+          value={range}
+          onChange={setRange}
+          options={[
+            { value: "today", label: "Today" },
+            { value: "7", label: "Last 7 days" },
+            { value: "30", label: "Last 30 days" },
+          ]}
+        />
       </PageHeader>
 
       {!data ? (
@@ -128,7 +142,7 @@ export default function MealsPage() {
                     </tr>
                   </thead>
                   <tbody className="num">
-                    {data.sessions.filter((s) => s.date === date).reverse().map((s) => {
+                    {visibleSessions.filter((s) => s.date === date).reverse().map((s) => {
                       const ended = now > new Date(s.endsAt).getTime();
                       const diff = s.predicted !== null && s.status === "completed" ? s.predicted - s.attended : null;
                       const wastePct = s.cookedKg && s.leftoverKg !== null ? (s.leftoverKg / s.cookedKg) * 100 : null;

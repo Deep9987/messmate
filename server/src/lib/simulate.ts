@@ -48,13 +48,14 @@ const DEMO_STUDENT_ID = 2;
 /** Stable per-student habits derived from the student's id */
 export function traits(userId: number): Traits {
   if (userId === DEMO_STUDENT_ID) {
-    return { base: { breakfast: 0.75, lunch: 0.93, dinner: 0.95 }, weekendSensitivity: 1, planner: 0.99 };
+    return { base: { breakfast: 0.75, lunch: 0.93, snacks: 0.7, dinner: 0.95 }, weekendSensitivity: 1, planner: 0.99 };
   }
   const r = rng(hash(`traits:${userId}`));
   return {
     base: {
       breakfast: between(r, 0.4, 0.88),
       lunch: between(r, 0.72, 0.97),
+      snacks: between(r, 0.45, 0.85),
       dinner: between(r, 0.8, 0.98),
     },
     weekendSensitivity: between(r, 0.4, 1.6),

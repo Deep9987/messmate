@@ -21,10 +21,20 @@ const DISH_ICON: Record<string, string> = {
   "Kadai Paneer": "🧀",
   "Bread Omelette": "🍳",
   "Aloo Gobhi & Dal": "🥔",
+  "Aloo Tikki & Tea": "🥟",
+  "Biscuit & Coffee": "☕",
+  "Poha & Tea": "🍚",
+  "Vada Pao & Tea": "🍔",
+  "Cut Fruits": "🍉",
+  "Idli & Sambhar": "🍥",
+  "Samosa & Tea": "🥟",
   "Pav Bhaji": "🍞",
 };
 
 const KEYWORDS: [RegExp, string][] = [
+  [/samosa|tikki|vada/i, "🥟"],
+  [/fruit|banana/i, "🍉"],
+  [/biscuit|cookie/i, "🍪"],
   [/paneer/i, "🧀"],
   [/chicken/i, "🍗"],
   [/egg|omelette/i, "🥚"],
@@ -39,7 +49,7 @@ const KEYWORDS: [RegExp, string][] = [
   [/sweet|kheer|halwa|jamun/i, "🍮"],
 ];
 
-const BY_MEAL: Record<MealType, string> = { breakfast: "☕", lunch: "🍛", dinner: "🍲" };
+const BY_MEAL: Record<MealType, string> = { breakfast: "☕", lunch: "🍛", snacks: "🥟", dinner: "🍲" };
 
 export function dishIcon(dish: string, meal?: MealType) {
   if (DISH_ICON[dish]) return DISH_ICON[dish];
@@ -61,6 +71,11 @@ export const RATION: Record<MealType, { icon: string; item: string; perPlate: nu
     { icon: "🍲", item: "Dal", perPlate: 0.15, unit: "L", digits: 1 },
     { icon: "🥗", item: "Sabzi", perPlate: 0.12, unit: "kg", digits: 1 },
   ],
+  snacks: [
+    { icon: "🥟", item: "Snack item", perPlate: 0.12, unit: "kg", digits: 1 },
+    { icon: "☕", item: "Tea / Coffee", perPlate: 0.15, unit: "L", digits: 1 },
+    { icon: "🍅", item: "Chutney", perPlate: 0.03, unit: "kg", digits: 2 },
+  ],
   dinner: [
     { icon: "🫓", item: "Rotis", perPlate: 3, unit: "pcs" },
     { icon: "🍚", item: "Rice", perPlate: 0.07, unit: "kg", digits: 1 },
@@ -70,7 +85,8 @@ export const RATION: Record<MealType, { icon: string; item: string; perPlate: nu
 };
 
 export const MESS_TIMINGS: { meal: MealType; label: string; time: string; icon: string }[] = [
-  { meal: "breakfast", label: "Breakfast", time: "7:30 – 9:30 AM", icon: "☕" },
-  { meal: "lunch", label: "Lunch", time: "12:30 – 2:30 PM", icon: "🍛" },
-  { meal: "dinner", label: "Dinner", time: "7:30 – 9:30 PM", icon: "🌙" },
+  { meal: "breakfast", label: "Breakfast", time: "7:50 – 8:50 AM", icon: "☕" },
+  { meal: "lunch", label: "Lunch", time: "12:30 – 2:00 PM", icon: "🍛" },
+  { meal: "snacks", label: "Snacks", time: "5:00 – 5:30 PM", icon: "🥟" },
+  { meal: "dinner", label: "Dinner", time: "7:45 – 9:15 PM", icon: "🌙" },
 ];

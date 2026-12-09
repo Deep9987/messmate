@@ -87,8 +87,8 @@ export function AppShell({ nav, role, children }: { nav: NavItem[]; role: "stude
         </button>
       </header>
 
-      <main className="pb-28 lg:pb-12 lg:pl-60">
-        <div className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6 lg:px-10 lg:pt-10">{children}</div>
+      <main className="pb-24 lg:pb-8 lg:pl-60">
+        <div className="w-full px-4 pt-5 sm:px-6 lg:px-8 lg:pt-8">{children}</div>
       </main>
 
       {/* Mobile bottom tabs */}

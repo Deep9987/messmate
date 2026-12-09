@@ -165,7 +165,7 @@ export default function ScanPage() {
             ) : (
               <div className="flex h-full min-h-32 flex-col items-center justify-center text-center text-sm text-muted">
                 <p className="font-medium text-ink">Ready to scan</p>
-                <p className="mt-1 max-w-xs">Demo tip: open the student QR pass in another browser or phone, or type roll number <span className="font-mono">HS23001</span>.</p>
+                <p className="mt-1 max-w-xs">Point the camera at a student&apos;s daily QR pass or enter their roll number above.</p>
               </div>
             )}
           </Card>
