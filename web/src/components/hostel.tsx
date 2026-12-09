@@ -6,6 +6,7 @@ import { cx } from "@/lib/cx";
 const MEAL_TINT: Record<MealType, string> = {
   breakfast: "bg-[#fcefd4]",
   lunch: "bg-[#e3f0e6]",
+  snacks: "bg-[#f3e8ff]",
   dinner: "bg-[#e7ebf8]",
 };
 

@@ -63,7 +63,7 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS joined_at TIMESTAMPTZ NOT NULL DEFAUL
 
 CREATE TABLE IF NOT EXISTS menu_template (
   day_of_week SMALLINT NOT NULL CHECK (day_of_week BETWEEN 0 AND 6),
-  meal_type   TEXT NOT NULL CHECK (meal_type IN ('breakfast', 'lunch', 'dinner')),
+  meal_type   TEXT NOT NULL CHECK (meal_type IN ('breakfast', 'lunch', 'snacks', 'dinner')),
   main_dish   TEXT NOT NULL,
   items       TEXT NOT NULL,
   PRIMARY KEY (day_of_week, meal_type)
@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS menu_template (
 CREATE TABLE IF NOT EXISTS meal_sessions (
   id              SERIAL PRIMARY KEY,
   date            DATE NOT NULL,
-  meal_type       TEXT NOT NULL CHECK (meal_type IN ('breakfast', 'lunch', 'dinner')),
+  meal_type       TEXT NOT NULL CHECK (meal_type IN ('breakfast', 'lunch', 'snacks', 'dinner')),
   main_dish       TEXT NOT NULL,
   items           TEXT NOT NULL,
   status          TEXT NOT NULL DEFAULT 'upcoming' CHECK (status IN ('upcoming', 'completed')),

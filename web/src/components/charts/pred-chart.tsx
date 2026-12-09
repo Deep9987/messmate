@@ -28,7 +28,7 @@ export function PredictionChart({ rows }: { rows: Row[] }) {
         <Segmented
           value={meal}
           onChange={setMeal}
-          options={(["breakfast", "lunch", "dinner"] as MealType[]).map((m) => ({ value: m, label: MEAL_META[m].label }))}
+          options={(["breakfast", "lunch", "snacks", "dinner"] as MealType[]).map((m) => ({ value: m, label: MEAL_META[m].label }))}
         />
         <div className="flex items-center gap-4 text-[12.5px] text-muted">
           <span className="inline-flex items-center gap-1.5">

@@ -1,7 +1,7 @@
 // Central configuration for the mess. Change these to match a real hostel.
 
-export type MealType = "breakfast" | "lunch" | "dinner";
-export const MEAL_TYPES: MealType[] = ["breakfast", "lunch", "dinner"];
+export type MealType = "breakfast" | "lunch" | "snacks" | "dinner";
+export const MEAL_TYPES: MealType[] = ["breakfast", "lunch", "snacks", "dinner"];
 
 export interface MealConfig {
   label: string;
@@ -16,9 +16,10 @@ export interface MealConfig {
 }
 
 export const MEALS: Record<MealType, MealConfig> = {
-  breakfast: { label: "Breakfast", start: 7 * 60 + 30, end: 9 * 60 + 30, cutoffDayOffset: -1, cutoffMinutes: 22 * 60, perPlateKg: 0.22 },
-  lunch: { label: "Lunch", start: 12 * 60 + 30, end: 14 * 60 + 30, cutoffDayOffset: 0, cutoffMinutes: 10 * 60, perPlateKg: 0.45 },
-  dinner: { label: "Dinner", start: 19 * 60 + 30, end: 21 * 60 + 30, cutoffDayOffset: 0, cutoffMinutes: 16 * 60, perPlateKg: 0.42 },
+  breakfast: { label: "Breakfast", start: 7 * 60 + 50, end: 8 * 60 + 50, cutoffDayOffset: -1, cutoffMinutes: 22 * 60, perPlateKg: 0.22 },
+  lunch: { label: "Lunch", start: 12 * 60 + 30, end: 14 * 60, cutoffDayOffset: 0, cutoffMinutes: 10 * 60, perPlateKg: 0.45 },
+  snacks: { label: "Snacks", start: 17 * 60, end: 17 * 60 + 30, cutoffDayOffset: 0, cutoffMinutes: 14 * 60 + 30, perPlateKg: 0.14 },
+  dinner: { label: "Dinner", start: 19 * 60 + 45, end: 21 * 60 + 15, cutoffDayOffset: 0, cutoffMinutes: 16 * 60, perPlateKg: 0.42 },
 };
 
 export const HOSTEL_NAME = process.env.HOSTEL_NAME || "Sunrise Hostel Mess";

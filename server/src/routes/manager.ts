@@ -14,7 +14,7 @@ import { addDays, todayIST } from "../lib/time.js";
 export const managerRouter = Router();
 managerRouter.use(requireAuth("manager"));
 
-const ORDER = "array_position(ARRAY['breakfast','lunch','dinner'], s.meal_type)";
+const ORDER = "array_position(ARRAY['breakfast','lunch','snacks','dinner'], s.meal_type)";
 const COUNTS = `(SELECT count(*) FROM opt_outs o WHERE o.session_id = s.id)::int AS opt_outs,
                 (SELECT count(*) FROM attendance a WHERE a.session_id = s.id)::int AS attended`;
 
@@ -69,7 +69,7 @@ managerRouter.get("/sessions", async (req, res) => {
   const days = Math.min(60, Math.max(1, Number(req.query.days) || 7));
   const rows = await q<CountedSession>(
     `SELECT s.*, ${COUNTS} FROM meal_sessions s WHERE s.date BETWEEN $1 AND $2 ORDER BY s.date DESC, ${ORDER} DESC`,
-    [addDays(today, -days), addDays(today, 3)],
+    [addDays(today, -(days - 1)), today],
   );
   const history = await loadHistory(today);
   const out = [];
@@ -227,7 +227,7 @@ managerRouter.put("/menu", async (req, res) => {
   const body = z
     .object({
       dayOfWeek: z.number().int().min(0).max(6),
-      mealType: z.enum(["breakfast", "lunch", "dinner"]),
+      mealType: z.enum(["breakfast", "lunch", "snacks", "dinner"]),
       mainDish: z.string().trim().min(2).max(40),
       items: z.string().trim().min(2).max(160),
     })

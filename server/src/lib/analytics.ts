@@ -59,11 +59,15 @@ export async function patterns() {
     }),
   );
 
-  const ratings = await q<{ main_dish: string; meal_type: MealType; rating: number; votes: number }>(
-    `SELECT s.main_dish, s.meal_type, avg(f.rating)::float AS rating, count(*)::int AS votes
-       FROM feedback f JOIN meal_sessions s ON s.id = f.session_id
-      GROUP BY s.main_dish, s.meal_type`,
-  );
+  const [ratings, menuRows] = await Promise.all([
+    q<{ main_dish: string; meal_type: MealType; rating: number; votes: number }>(
+      `SELECT s.main_dish, s.meal_type, avg(f.rating)::float AS rating, count(*)::int AS votes
+         FROM feedback f JOIN meal_sessions s ON s.id = f.session_id
+        GROUP BY s.main_dish, s.meal_type`,
+    ),
+    q<{ meal_type: MealType; main_dish: string }>("SELECT meal_type, main_dish FROM menu_template"),
+  ]);
+  const menuKeys = new Set(menuRows.map((m) => `${m.meal_type}|${m.main_dish}`));
   // Dish popularity: share of enrolled students who ate it, vs the average for that meal
   const share = (h: (typeof normal)[number]) => h.attended / h.enrolled;
   const mealAvg = Object.fromEntries(
@@ -72,6 +76,7 @@ export async function patterns() {
   const groups = new Map<string, { dish: string; mealType: MealType; shares: number[] }>();
   for (const h of normal) {
     const key = `${h.mealType}|${h.mainDish}`;
+    if (!menuKeys.has(key)) continue;
     if (!groups.has(key)) groups.set(key, { dish: h.mainDish, mealType: h.mealType, shares: [] });
     groups.get(key)!.shares.push(share(h));
   }
